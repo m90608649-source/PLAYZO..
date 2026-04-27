@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Playzo – Gaming Lounge</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:'Segoe UI',Arial,sans-serif;background:#0a0a1a;color:#fff;min-height:100vh;background:radial-gradient(ellipse at 20% 50%,rgba(147,51,234,0.15),transparent 50%),radial-gradient(ellipse at 80% 20%,rgba(59,130,246,0.1),transparent 50%),radial-gradient(ellipse at 50% 80%,rgba(34,197,94,0.08),transparent 50%),#0a0a1a;background-attachment:fixed;padding:10px}
+        .app{max-width:1400px;margin:0 auto;position:relative;z-index:1}
+        .header{background:linear-gradient(135deg,rgba(88,28,135,0.9),rgba(15,15,30,0.95));padding:12px 15px;border-radius:16px;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;border:1px solid rgba(147,51,234,0.3);backdrop-filter:blur(10px)}
+        .logo-area{display:flex;align-items:center;gap:8px}
+        .logo-img{width:40px;height:40px;border-radius:10px;overflow:hidden;background:rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;font-size:20px;border:1px solid rgba(147,51,234,0.4)}
+        .logo-img img{width:100%;height:100%;object-fit:cover}
+        .logo-text h1{font-size:20px;font-weight:800;background:linear-gradient(to right,#c084fc,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:1px}
+        .logo-text p{font-size:8px;color:#a78bfa;letter-spacing:2px}
+        .header-actions{display:flex;gap:6px;align-items:center}
+        .phone-btn{background:rgba(34,197,94,0.2);color:#4ade80;padding:8px 12px;border-radius:20px;border:1px solid rgba(34,197,94,0.3);font-size:11px;font-weight:600;cursor:pointer;text-decoration:none;display:flex;align-items:center;gap:4px}
+        .admin-btn{background:rgba(147,51,234,0.3);color:#c084fc;padding:8px 14px;border-radius:20px;border:1px solid rgba(147,51,234,0.4);font-size:11px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:4px;transition:0.3s}
+        .admin-btn:hover{background:rgba(147,51,234,0.5);box-shadow:0 0 15px rgba(147,51,234,0.3)}
+        .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+        .stat-card{background:rgba(15,15,35,0.8);padding:10px;border-radius:12px;display:flex;align-items:center;gap:8px;border:1px solid rgba(147,51,234,0.2);cursor:pointer;position:relative}
+        .stat-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px}
+        .stat-info p{color:#888;font-size:8px;text-transform:uppercase;letter-spacing:1px}
+        .stat-info h3{font-size:14px;font-weight:700}
+        .category-tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+        .category-tab-btn{padding:8px 14px;border-radius:20px;background:rgba(15,15,35,0.8);color:#888;border:1px solid rgba(147,51,234,0.3);font-size:11px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:4px;transition:0.3s}
+        .category-tab-btn.active{background:#9333ea;color:#fff;border-color:#c084fc}
+        .tables-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-bottom:12px}
+        .table-card{background:linear-gradient(145deg,rgba(20,20,45,0.9),rgba(15,15,35,0.95));border-radius:16px;overflow:hidden;border:1px solid rgba(147,51,234,0.2);transition:0.3s;padding-bottom:8px}
+        .table-card.occupied{border-left:3px solid #ef4444!important;animation:glow-red 2s infinite}
+        @keyframes glow-red{0%,100%{box-shadow:0 0 8px rgba(239,68,68,0.2)}50%{box-shadow:0 0 15px rgba(239,68,68,0.5)}}
+        .table-card-header{padding:10px 12px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,0.05)}
+        .table-name{font-size:15px;font-weight:700}
+        .table-status{padding:3px 8px;border-radius:12px;font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:1px}
+        .status-available{background:rgba(34,197,94,0.2);color:#4ade80}
+        .status-occupied{background:rgba(239,68,68,0.3);color:#f87171}
+        .table-card-body{padding:10px 12px}
+        .timer-section{background:rgba(0,0,0,0.3);border-radius:10px;padding:10px;margin:8px 0;text-align:center}
+        .timer-display{font-family:'Courier New',monospace;font-size:26px;font-weight:700;color:#4ade80}
+        .btn-start{width:100%;padding:10px;border-radius:10px;border:none;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:0.3s;text-transform:uppercase;letter-spacing:1px}
+        .btn-start.available{background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff}
+        .btn-start.occupied{background:rgba(239,68,68,0.5);color:#fff}
+        .txn-panel{background:rgba(15,15,35,0.8);border-radius:16px;border:1px solid rgba(147,51,234,0.2);margin-bottom:12px;overflow:hidden}
+        .txn-panel-header{padding:10px 14px;background:rgba(0,0,0,0.3);display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,0.05);flex-wrap:wrap;gap:8px}
+        .txn-panel-body{padding:10px 14px;max-height:300px;overflow-y:auto}
+        .modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.9);justify-content:center;align-items:center;z-index:1000}
+        .modal.active{display:flex}
+        .modal-content{background:linear-gradient(145deg,#1a1a35,#12122a);border-radius:20px;width:92%;max-width:500px;max-height:90vh;overflow:auto;border:1px solid rgba(147,51,234,0.3)}
+        .modal-header{display:flex;justify-content:space-between;padding:14px 18px;border-bottom:1px solid rgba(255,255,255,0.1);background:rgba(0,0,0,0.3);position:sticky;top:0;z-index:10}
+        .modal-body{padding:16px}
+        .modal-footer{padding:12px 18px;border-top:1px solid rgba(255,255,255,0.1);display:flex;gap:8px;flex-wrap:wrap}
+        .close-btn{background:none;border:none;color:#fff;font-size:20px;cursor:pointer}
+        .bill-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.05);font-size:12px}
+        .bill-total{display:flex;justify-content:space-between;padding:14px 0 0;margin-top:8px;border-top:2px solid #9333ea;font-size:20px;font-weight:800;color:#c084fc}
+        .toast{position:fixed;bottom:15px;right:15px;background:#22c55e;color:#fff;padding:10px 18px;border-radius:10px;font-weight:700;z-index:2000;transform:translateX(400px);transition:0.3s}
+        .toast.show{transform:translateX(0)}
+        .toast.error{background:#ef4444}
+        .admin-tabs{display:flex;gap:4px;margin-bottom:12px;flex-wrap:wrap;background:rgba(0,0,0,0.3);padding:4px;border-radius:10px}
+        .admin-tab{padding:6px 10px;border:none;background:transparent;color:#888;border-radius:8px;cursor:pointer;font-size:10px;font-weight:600;white-space:nowrap;transition:0.2s}
+        .admin-tab.active{background:#9333ea;color:#fff}
+        .admin-content{display:none}
+        .admin-content.active{display:block}
+        .input-field{width:100%;padding:10px;background:rgba(0,0,0,0.4);border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:#fff;font-size:13px;margin-bottom:8px}
+        .input-field:focus{outline:none;border-color:#9333ea}
+        .btn-purple{background:#9333ea;color:#fff;border:none;padding:8px 16px;border-radius:8px;font-weight:600;cursor:pointer;font-size:11px;transition:0.3s}
+        .btn-green{background:#22c55e;color:#fff;border:none;padding:8px 16px;border-radius:8px;font-weight:600;cursor:pointer;font-size:11px}
+        .btn-red{background:#ef4444;color:#fff;border:none;padding:8px 16px;border-radius:8px;font-weight:600;cursor:pointer;font-size:11px}
+        .empty-state{text-align:center;padding:20px;color:#555}
+        .food-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:6px;margin:8px 0}
+        .food-item-card{background:rgba(0,0,0,0.3);border-radius:8px;padding:8px;text-align:center;cursor:pointer;border:1px solid transparent;transition:0.2s}
+        .food-item-card.selected{background:rgba(147,51,234,0.2);border-color:#c084fc}
+        .food-qty{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:4px}
+        .food-qty button{width:20px;height:20px;border-radius:50%;border:none;background:#9333ea;color:#fff;cursor:pointer;font-weight:700}
+        .qr-container{text-align:center;margin:10px 0}
+        .qr-container img{max-width:180px;border-radius:8px;border:2px solid #c084fc}
+        .payment-methods{display:flex;gap:10px;margin:10px 0}
+        .rate-tag{padding:6px 10px;border-radius:6px;cursor:pointer;border:1px solid rgba(147,51,234,0.3);font-size:12px;text-align:center}
+        .rate-tag.selected{background:rgba(147,51,234,0.4);color:#fff;border-color:#c084fc}
+        .edit-inline{width:70px;padding:4px;background:rgba(0,0,0,0.5);border:1px solid #9333ea;border-radius:5px;color:#fff;text-align:right;font-size:12px}
+        .recalc-btn{background:#f59e0b;color:#000;border:none;padding:4px 8px;border-radius:5px;cursor:pointer;font-size:10px;margin-left:4px}
+    </style>
+</head>
+<body>
+<div class="app">
+    <header class="header">
+        <div class="logo-area">
+            <div class="logo-img" id="mainLogo">🎮</div>
+            <div class="logo-text"><h1 id="brandNameDisplay">Playzo</h1><p>SNOOKER & GAMING LOUNGE</p></div>
+        </div>
+        <div class="header-actions">
+            <a href="tel:+918590608881" class="phone-btn"><i class="fas fa-phone"></i> +91 8590608881</a>
+            <button class="admin-btn" id="adminBtn"><i class="fas fa-cog"></i> Admin</button>
+        </div>
+    </header>
+
+    <div class="stats-grid">
+        <div class="stat-card" onclick="shareTodayReport()">
+            <div class="stat-icon" style="background:linear-gradient(135deg,#22c55e,#16a34a)"><i class="fas fa-rupee-sign"></i></div>
+            <div class="stat-info"><p>Today Income</p><h3 id="todayIncome">₹0</h3></div>
+        </div>
+        <div class="stat-card"><div class="stat-icon" style="background:linear-gradient(135deg,#f59e0b,#d97706)"><i class="fas fa-gamepad"></i></div><div class="stat-info"><p>Active</p><h3 id="activeCount">0</h3></div></div>
+        <div class="stat-card"><div class="stat-icon" style="background:linear-gradient(135deg,#3b82f6,#2563eb)"><i class="fas fa-clock"></i></div><div class="stat-info"><p>Pending</p><h3 id="pendingAmount">₹0</h3></div></div>
+        <div class="stat-card"><div class="stat-icon" style="background:linear-gradient(135deg,#9333ea,#7c3aed)"><i class="fas fa-chart-bar"></i></div><div class="stat-info"><p>This Month</p><h3 id="monthIncome">₹0</h3></div></div>
+    </div>
+
+    <div class="category-tabs" id="categoryTabs"></div>
+    <div class="tables-grid" id="activeCategoryCards"></div>
+
+    <div class="txn-panel">
+        <div class="txn-panel-header">
+            <h3 style="font-size:14px;color:#c084fc"><i class="fas fa-history"></i> Today's Sessions</h3>
+            <div style="display:flex;gap:6px">
+                <button class="admin-tab active" data-filter="all" onclick="filterTxns('all',this)">All</button>
+                <button class="admin-tab" data-filter="paid" onclick="filterTxns('paid',this)">Paid</button>
+                <button class="admin-tab" data-filter="pending" onclick="filterTxns('pending',this)">Pending</button>
+            </div>
+        </div>
+        <div class="txn-panel-body" id="transactionsList"><div class="empty-state">No sessions today</div></div>
+    </div>
+</div>
+
+<!-- Game Modal -->
+<div class="modal" id="gameModal">
+    <div class="modal-content"><div class="modal-header"><h3 id="gameModalTitle">Start Game</h3><button class="close-btn" onclick="closeModal('gameModal')">&times;</button></div><div class="modal-body" id="gameModalBody"></div></div>
+</div>
+
+<!-- Bill Modal -->
+<div class="modal" id="billModal">
+    <div class="modal-content"><div class="modal-header"><h3><i class="fas fa-receipt"></i> Bill Invoice</h3><button class="close-btn" onclick="closeModal('billModal')">&times;</button></div><div class="modal-body" id="billContent"></div><div class="modal-footer"><button class="btn-green" onclick="shareWhatsApp()"><i class="fab fa-whatsapp"></i> Share</button><button class="btn-purple" onclick="printBill()"><i class="fas fa-print"></i> Print</button><button class="btn-green" id="saveBillBtn"><i class="fas fa-save"></i> Save & End</button></div></div>
+</div>
+
+<!-- Edit Transaction Modal -->
+<div class="modal" id="editTxnModal">
+    <div class="modal-content" style="max-width:500px"><div class="modal-header"><h3>Edit Transaction</h3><button class="close-btn" onclick="closeModal('editTxnModal')">&times;</button></div><div class="modal-body" id="editTxnBody"></div><div class="modal-footer"><button class="btn-purple" id="saveEditTxnBtn">Save Changes</button></div></div>
+</div>
+
+<!-- Admin Modal -->
+<div class="modal" id="adminModal">
+    <div class="modal-content" style="max-width:800px"><div class="modal-header"><h3><i class="fas fa-lock"></i> Admin Panel</h3><button class="close-btn" onclick="closeModal('adminModal')">&times;</button></div><div class="modal-body">
+        <div id="adminLogin"><input type="password" id="adminPass" class="input-field" placeholder="Admin Password"><button class="btn-purple" id="loginBtn" style="width:100%">Login</button></div>
+        <div id="adminPanelContent" style="display:none">
+            <div class="admin-tabs">
+                <button class="admin-tab active" data-atab="dashboard">Dashboard</button>
+                <button class="admin-tab" data-atab="categories">Categories</button>
+                <button class="admin-tab" data-atab="tables">Tables</button>
+                <button class="admin-tab" data-atab="food">Food Menu</button>
+                <button class="admin-tab" data-atab="transactions">Transactions</button>
+                <button class="admin-tab" data-atab="settings">Settings</button>
+            </div>
+            <div class="admin-content active" id="a-dashboard"><div style="display:flex;gap:8px;margin-bottom:12px"><button class="admin-tab active" data-period="daily" onclick="switchPeriod('daily',this)">Daily</button><button class="admin-tab" data-period="weekly" onclick="switchPeriod('weekly',this)">Weekly</button><button class="admin-tab" data-period="monthly" onclick="switchPeriod('monthly',this)">Monthly</button></div><canvas id="revChart" height="200"></canvas></div>
+            <div class="admin-content" id="a-categories"><div id="categoriesList"></div><button class="btn-green" onclick="addNewCategory()" style="margin-top:10px">+ Add Game Category</button></div>
+            <div class="admin-content" id="a-tables"><div id="adminTablesByCategory"></div></div>
+            <div class="admin-content" id="a-food"><div id="foodMenuList"></div><div style="display:flex;gap:8px;margin-top:10px"><input type="text" id="newFoodName" class="input-field" placeholder="Item name"><input type="number" id="newFoodPrice" class="input-field" placeholder="Price (₹)" style="width:120px"><button class="btn-green" onclick="addFoodItem()">+ Add</button></div></div>
+            <div class="admin-content" id="a-transactions"><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"><select id="fMonth" class="input-field" style="width:auto"><option value="0">Jan</option><option value="1">Feb</option><option value="2">Mar</option><option value="3">Apr</option><option value="4">May</option><option value="5">Jun</option><option value="6">Jul</option><option value="7">Aug</option><option value="8">Sep</option><option value="9">Oct</option><option value="10">Nov</option><option value="11">Dec</option></select><select id="fYear" class="input-field" style="width:auto"></select><button class="btn-green" onclick="exportCSV()"><i class="fas fa-download"></i> Export CSV</button></div><div id="allTxnsTable"></div></div>
+            <div class="admin-content" id="a-settings">
+                <h4 style="color:#c084fc">Brand Name</h4><input type="text" id="brandNameInput" class="input-field" placeholder="Playzo">
+                <h4 style="color:#c084fc;margin-top:15px">Upload Logo</h4><div class="logo-upload-area"><div class="logo-img" id="adminLogoPreview" style="width:80px;height:80px">🎮</div><label class="btn-purple" style="cursor:pointer"><i class="fas fa-upload"></i> Logo<input type="file" id="logoFileInput" style="display:none" accept="image/*"></label></div>
+                <h4 style="color:#c084fc;margin-top:15px">UPI QR Code</h4><div class="qr-upload-area"><div id="qrPreview" style="width:100px;height:100px;background:rgba(0,0,0,0.3);border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden">QR</div><label class="btn-purple" style="cursor:pointer"><i class="fas fa-upload"></i> QR<input type="file" id="qrFileInput" style="display:none" accept="image/*"></label></div>
+                <button class="btn-purple" id="saveBrandingBtn" style="width:100%;margin-top:10px">Save Branding</button>
+                <hr style="margin:20px 0;border-color:rgba(255,255,255,0.1)">
+                <input type="password" id="newPass" class="input-field" placeholder="New Password"><input type="password" id="confirmPass" class="input-field" placeholder="Confirm">
+                <button class="btn-purple" id="changePassBtn" style="width:100%">Update Password</button>
+                <button class="btn-red" id="resetBtn" style="width:100%;margin-top:10px">Reset All Data</button>
+                <button class="btn-purple" id="logoutBtn" style="width:100%;margin-top:6px">Logout</button>
+            </div>
+        </div>
+    </div></div>
+</div>
+
+<div class="toast" id="toast"><i class="fas fa-check-circle"></i> <span id="toastMsg"></span></div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-app.js";
+    import { getDatabase, ref, set, get, onValue, update, remove, push } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-database.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyDAOoNJgeLY4qhEvTWvJ6-IGG0nhm6jzOI",
+        authDomain: "playz-b3fad.firebaseapp.com",
+        databaseURL: "https://playz-b3fad-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "playz-b3fad",
+        storageBucket: "playz-b3fad.firebasestorage.app",
+        messagingSenderId: "10233019440",
+        appId: "1:10233019440:web:14b958f9c25f0780a8c1f5"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    const categoriesRef = ref(db, 'categories');
+    const tablesRef = ref(db, 'tables');
+    const foodRef = ref(db, 'food');
+    const settingsRef = ref(db, 'settings');
+    const activeSessionsRef = ref(db, 'activeSessions');
+    const transactionsRef = ref(db, 'transactions');
+
+    const DEFAULT_CATEGORIES = {
+        ps5: {id:'ps5', name:'PS5', icon:'fab fa-playstation', type:'joystick', rates:{1:1.67,2:3.0,3:4.17,4:5.33}},
+        pool: {id:'pool', name:'Pool', icon:'fas fa-circle', type:'simple', rate:3.0},
+        snooker: {id:'snooker', name:'Snooker', icon:'fas fa-flag', type:'simple', rate:3.67}
+    };
+    const DEFAULT_TABLES = {ps5:['PS5-1','PS5-2'], pool:['POOL-1','POOL-2','POOL-3'], snooker:['SNOOKER']};
+    const DEFAULT_FOOD = {f1:{id:'f1',name:'Burger',price:80}, f2:{id:'f2',name:'Pizza',price:60}, f3:{id:'f3',name:'Pepsi',price:40}};
+    const DEFAULT_SETTINGS = {rates: DEFAULT_CATEGORIES, password:'Playzo26', brand:'Playzo', logo:'', qr:''};
+
+    let categories = {...DEFAULT_CATEGORIES};
+    let tables = {...DEFAULT_TABLES};
+    let foodMenu = {...DEFAULT_FOOD};
+    let settings = {...DEFAULT_SETTINGS};
+    let activeSessions = {};
+    let transactions = [];
+    let activeCategoryTab = 'ps5';
+    let currentBill = null;
+    let txnFilter = 'all';
+    let revChart = null, currentPeriod = 'daily';
+
+    function fmt(t){if(t<0)t=0;let h=Math.floor(t/3600),m=Math.floor((t%3600)/60),s=t%60;return h>0?`${h}h ${m}m ${s}s`:`${m}m ${s}s`}
+    function fdt(ts){return new Date(ts).toLocaleString('en-US',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'})}
+    window.toast = (m,e) => {let t=document.getElementById('toast');document.getElementById('toastMsg').textContent=m;t.className='toast'+(e?' error':'');t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500)}
+    window.closeModal = (id) => document.getElementById(id).classList.remove('active');
+    window.printBill = () => window.print();
+
+    // Apply branding immediately
+    function applyBranding(){
+        document.getElementById('brandNameDisplay').textContent = settings.brand || 'Playzo';
+        document.title = (settings.brand || 'Playzo') + ' – Gaming Lounge';
+        document.getElementById('mainLogo').innerHTML = settings.logo ? `<img src="${settings.logo}">` : '🎮';
+        let ap = document.getElementById('adminLogoPreview'); if(ap) ap.innerHTML = settings.logo ? `<img src="${settings.logo}">` : '🎮';
+        let qp = document.getElementById('qrPreview'); if(qp) qp.innerHTML = settings.qr ? `<img src="${settings.qr}" style="width:100%;height:100%;object-fit:contain">` : 'QR';
+    }
+    applyBranding(); // Show default branding immediately
+
+    // Seed Firebase if empty
+    async function seedDefaults() {
+        const catSnap = await get(categoriesRef);
+        if (!catSnap.exists()) await set(categoriesRef, DEFAULT_CATEGORIES);
+        const tabSnap = await get(tablesRef);
+        if (!tabSnap.exists()) await set(tablesRef, DEFAULT_TABLES);
+        const foodSnap = await get(foodRef);
+        if (!foodSnap.exists()) await set(foodRef, DEFAULT_FOOD);
+        const setSnap = await get(settingsRef);
+        if (!setSnap.exists()) await set(settingsRef, DEFAULT_SETTINGS);
+    }
+
+    function initListeners() {
+        onValue(categoriesRef, snap => {
+            categories = snap.exists() ? snap.val() : {...DEFAULT_CATEGORIES};
+            refreshMainUI();
+        });
+        onValue(tablesRef, snap => {
+            tables = snap.exists() ? snap.val() : {...DEFAULT_TABLES};
+            refreshMainUI();
+        });
+        onValue(foodRef, snap => {
+            foodMenu = snap.exists() ? snap.val() : {...DEFAULT_FOOD};
+            if(document.getElementById('a-food')?.classList.contains('active')) renderFoodList();
+        });
+        onValue(settingsRef, snap => {
+            if(snap.exists()){
+                settings = snap.val();
+                if(!settings.rates) settings.rates = DEFAULT_CATEGORIES;
+                if(!settings.password) settings.password = 'Playzo26';
+                if(!settings.brand) settings.brand = 'Playzo';
+                if(!settings.logo) settings.logo = '';
+                if(!settings.qr) settings.qr = '';
+            } else {
+                settings = {...DEFAULT_SETTINGS};
+            }
+            applyBranding();
+        });
+        onValue(activeSessionsRef, snap => {
+            activeSessions = snap.exists() ? snap.val() : {};
+            refreshMainUI();
+        });
+        onValue(transactionsRef, snap => {
+            let obj = snap.val();
+            transactions = obj ? Object.keys(obj).map(k=>({...obj[k], id:k})) : [];
+            transactions.sort((a,b)=>b.time - a.time);
+            renderTxns();
+            updateStats();
+            if(document.getElementById('a-transactions')?.classList.contains('active')) renderAllTxns();
+        });
+    }
+
+    function renderCategoryTabs() {
+        const cats = Object.values(categories);
+        document.getElementById('categoryTabs').innerHTML = cats.map(cat => `
+            <div class="category-tab-btn ${activeCategoryTab===cat.id?'active':''}" onclick="switchCategoryTab('${cat.id}')">
+                <i class="${cat.icon}"></i> ${cat.name}
+            </div>`).join('');
+    }
+    window.switchCategoryTab = (id) => { activeCategoryTab = id; renderCategoryTabs(); renderActiveCategoryCards(); };
+
+    function renderActiveCategoryCards() {
+        const cat = categories[activeCategoryTab];
+        if(!cat){ document.getElementById('activeCategoryCards').innerHTML = ''; return; }
+        const units = tables[activeCategoryTab] || [];
+        let html = '';
+        units.forEach(unit => {
+            const occ = activeSessions[unit];
+            html += `<div class="table-card ${occ?'occupied':''}" style="border-left:3px solid ${occ?'#ef4444':'#9333ea'}">
+                <div class="table-card-header"><span class="table-name"><i class="${cat.icon}"></i> ${unit}</span><span class="table-status ${occ?'status-occupied':'status-available'}">${occ?'ACTIVE':'AVAILABLE'}</span></div>
+                <div class="table-card-body">`;
+            if(occ){
+                let rateText = cat.type==='joystick' ? `₹${cat.rates[occ.joysticks].toFixed(2)}/min (${occ.joysticks} Joy)` : `₹${cat.rate.toFixed(2)}/min`;
+                html += `<div><b>👤 ${occ.name}</b> ${cat.type==='joystick'?`<span style="color:#c084fc;font-size:12px">${occ.joysticks} Joy</span>`:''}</div>
+                    <div class="timer-section"><div class="timer-display" id="timer-${unit}">00:00</div><div>Cost: <b id="cost-${unit}">₹0</b></div></div>
+                    <button class="btn-start occupied" onclick="endSession('${unit}')">END GAME & BILL</button>`;
+            } else {
+                if(cat.type==='joystick'){
+                    html += `<div style="color:#888;font-size:12px">Per minute rates:</div>`;
+                    [1,2,3,4].forEach(j => html += `<div style="display:flex;justify-content:space-between;font-size:12px"><span>${j} Joystick</span><span style="color:#4ade80">₹${cat.rates[j].toFixed(2)}/min</span></div>`);
+                } else {
+                    html += `<div style="font-size:12px;color:#888">Per minute: <span style="color:#4ade80">₹${cat.rate.toFixed(2)}/min</span></div>`;
+                }
+                html += `<button class="btn-start available" onclick="openGameModal('${unit}','${cat.id}')">START</button>`;
+            }
+            html += `</div></div>`;
+        });
+        document.getElementById('activeCategoryCards').innerHTML = html || '<div class="empty-state">No units</div>';
+    }
+
+    function refreshMainUI() {
+        if(!categories[activeCategoryTab]) activeCategoryTab = Object.keys(categories)[0] || 'ps5';
+        renderCategoryTabs();
+        renderActiveCategoryCards();
+    }
+
+    window.filterTxns = (f,btn) => {
+        txnFilter = f;
+        document.querySelectorAll('.txn-panel-header .admin-tab').forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        renderTxns();
+    };
+
+    function updateStats() {
+        const today = new Date().toDateString();
+        const todayTxns = transactions.filter(t => new Date(t.time).toDateString() === today);
+        const paid = todayTxns.filter(t=>t.status!=='pending').reduce((s,t)=>s+parseFloat(t.totalAmount||0),0);
+        const pending = todayTxns.filter(t=>t.status==='pending').reduce((s,t)=>s+parseFloat(t.totalAmount||0),0);
+        const thisM = new Date().getMonth(), thisY = new Date().getFullYear();
+        const month = transactions.filter(t=>{let d=new Date(t.time);return d.getMonth()===thisM&&d.getFullYear()===thisY&&t.status!=='pending'}).reduce((s,t)=>s+parseFloat(t.totalAmount||0),0);
+        document.getElementById('todayIncome').textContent = '₹'+paid;
+        document.getElementById('activeCount').textContent = Object.keys(activeSessions).length;
+        document.getElementById('pendingAmount').textContent = '₹'+pending;
+        document.getElementById('monthIncome').textContent = '₹'+month;
+        renderTxns();
+    }
+
+    function renderTxns() {
+        const today = new Date().toDateString();
+        let list = transactions.filter(t => new Date(t.time).toDateString() === today);
+        if(txnFilter==='paid') list = list.filter(t=>t.status!=='pending');
+        else if(txnFilter==='pending') list = list.filter(t=>t.status==='pending');
+        let html = '';
+        list.forEach(t => {
+            const isP = t.status==='pending';
+            html += `<div style="display:flex;justify-content:space-between;padding:10px;background:rgba(0,0,0,0.2);border-radius:8px;margin-bottom:6px;align-items:center">
+                <div><b>${t.playerName}</b> ${isP?'<span style="background:#f59e0b;color:#000;padding:2px 6px;border-radius:10px;font-size:9px">PENDING</span>':'<span style="background:#22c55e;color:#fff;padding:2px 6px;border-radius:10px;font-size:9px">PAID</span>'}
+                <br><small style="color:#888">${t.table} • ${t.categoryName||''} • ${t.minutesPlayed}min</small>
+                <div style="display:flex;gap:4px;margin-top:2px">
+                    <button onclick="editTransaction('${t.id}')" style="background:none;border:none;color:#f59e0b;cursor:pointer;font-size:14px"><i class="fas fa-edit"></i></button>
+                    ${isP?`<button onclick="markPaid('${t.id}')" style="background:none;border:none;color:#22c55e;cursor:pointer;font-size:14px"><i class="fas fa-check-circle"></i></button>`:''}
+                    <button onclick="deleteTxn('${t.id}')" style="background:none;border:none;color:#ef4444;cursor:pointer;font-size:14px"><i class="fas fa-trash"></i></button>
+                </div></div>
+                <div style="text-align:right"><div style="font-size:15px;font-weight:700;color:${isP?'#f59e0b':'#4ade80'}">₹${t.totalAmount}</div></div></div>`;
+        });
+        document.getElementById('transactionsList').innerHTML = html || '<div class="empty-state">No sessions today</div>';
+    }
+
+    window.shareTodayReport = () => {
+        const today = new Date().toDateString();
+        const todayTxns = transactions.filter(t => new Date(t.time).toDateString() === today);
+        const paid = todayTxns.filter(t=>t.status!=='pending').reduce((s,t)=>s+parseFloat(t.totalAmount||0),0);
+        const pending = todayTxns.filter(t=>t.status==='pending').reduce((s,t)=>s+parseFloat(t.totalAmount||0),0);
+        let msg = `📊 *${settings.brand} - Today's Report*\n📅 ${new Date().toLocaleDateString('en-US',{day:'numeric',month:'long',year:'numeric'})}\n\n💰 Total Income: ₹${paid}\n⏳ Pending: ₹${pending}\n🎮 Sessions: ${todayTxns.length}\n\n`;
+        todayTxns.slice(0,5).forEach(t => msg += `• ${t.playerName} - ${t.table} - ${t.minutesPlayed}min - ₹${t.totalAmount}\n`);
+        msg += `\n📍 ${settings.brand}`;
+        window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`,'_blank');
+    };
+
+    window.openGameModal = (table, catId) => {
+        const cat = categories[catId];
+        if(!cat) return;
+        let selectedJoy = 1;
+        let html = `<input type="text" id="gmPlayerName" class="input-field" placeholder="Player Name"><br>`;
+        if(cat.type==='joystick'){
+            html += `<label>Select Joysticks</label><div style="display:flex;gap:6px" id="joySelector">${[1,2,3,4].map(j=>`<button class="rate-tag" data-joy="${j}">${j} 🎮</button>`).join('')}</div>`;
+        }
+        let rateVal = cat.type==='joystick' ? cat.rates[1] : cat.rate;
+        html += `<div style="text-align:center;background:rgba(0,0,0,0.3);padding:12px;border-radius:10px;margin:10px 0"><div style="font-size:11px;color:#888">RATE PER MINUTE</div><div style="font-size:28px;font-weight:800;color:#4ade80" id="modalRate">₹${rateVal.toFixed(2)}/min</div>${cat.type==='joystick'?`<div id="joyInfo">1 Joy</div>`:''}</div><button class="btn-start available" id="confirmStartBtn">START GAME</button>`;
+        document.getElementById('gameModalBody').innerHTML = html;
+        document.getElementById('gameModalTitle').textContent = `${table} - Start Game`;
+        function updateRate() { let r = cat.type==='joystick' ? cat.rates[selectedJoy] : cat.rate; document.getElementById('modalRate').textContent = '₹'+r.toFixed(2)+'/min'; if(cat.type==='joystick') document.getElementById('joyInfo').textContent = selectedJoy+' Joystick(s)'; }
+        if(cat.type==='joystick'){
+            document.querySelectorAll('#joySelector .rate-tag').forEach(b => b.onclick = function(){ document.querySelectorAll('#joySelector .rate-tag').forEach(x=>x.classList.remove('selected')); this.classList.add('selected'); selectedJoy = parseInt(this.dataset.joy); updateRate(); });
+            document.querySelector('#joySelector .rate-tag[data-joy="1"]').classList.add('selected');
+        }
+        document.getElementById('confirmStartBtn').onclick = async () => {
+            let name = document.getElementById('gmPlayerName').value.trim();
+            if(!name){ toast('Enter name!',true); return; }
+            await set(ref(db, 'activeSessions/' + table), { name, categoryId: catId, joysticks: cat.type==='joystick' ? selectedJoy : 0, start: Date.now() });
+            closeModal('gameModal'); toast(name+' started!');
+        };
+        document.getElementById('gameModal').classList.add('active');
+    };
+
+    function togglePaymentMethod() { const qr = document.getElementById('qrSection'); if (qr) { qr.style.display = document.querySelector('input[name="payMethod"]:checked')?.value === 'upi' ? 'block' : 'none'; } }
+    window.togglePaymentMethod = togglePaymentMethod;
+
+    window.endSession = (table) => {
+        const s = activeSessions[table];
+        if(!s) return;
+        const cat = categories[s.categoryId];
+        const now = Date.now(), elapsed = Math.floor((now - s.start)/1000), min = Math.ceil(elapsed/60);
+        const rate = cat.type==='joystick' ? cat.rates[s.joysticks] : cat.rate;
+        const gameAmount = Math.round(min * rate);
+        currentBill = {table, session:s, cat, elapsedSec:elapsed, minutesPlayed:min, ratePerMin:rate, gameAmount, discount:0, foodSelections:{}};
+        let foodGridHtml = Object.values(foodMenu).map(f => `
+            <div class="food-item-card" id="food-${f.id}" onclick="toggleFoodBill('${f.id}')"><div>${f.name}</div><div style="color:#4ade80">₹${f.price}</div>
+            <div class="food-qty"><button onclick="event.stopPropagation();changeFoodQty('${f.id}',-1)">−</button><span id="fqty-${f.id}">0</span><button onclick="event.stopPropagation();changeFoodQty('${f.id}',1)">+</button></div></div>`).join('');
+        let billHtml = `
+            <div style="text-align:center;margin-bottom:10px">
+                <input type="text" id="editPlayerName" class="input-field" value="${s.name}" style="font-size:16px;text-align:center">
+                <p style="color:#888">${table} • ${cat.name} ${cat.type==='joystick'?s.joysticks+' Joy':''}</p>
+            </div>
+            <div style="background:rgba(0,0,0,0.3);padding:15px;border-radius:12px">
+                <div class="bill-row"><span>Duration</span><span id="durationDisplay">${fmt(elapsed)} (${min} min)</span></div>
+                <div class="bill-row"><span>Minutes</span><span><input type="number" id="editMinutes" class="edit-inline" value="${min}" style="width:70px"></span></div>
+                <div class="bill-row"><span>Rate/min</span><span><input type="number" id="editRate" class="edit-inline" value="${rate.toFixed(2)}" step="0.01" style="width:70px"></span></div>
+                <div class="bill-row"><span>Game Amount</span><span><input type="number" id="editGameAmount" class="edit-inline" value="${gameAmount}" style="width:80px"> <button class="recalc-btn" onclick="recalcGameAmount()">🔄 Recalc</button></span></div>
+                <div class="bill-row"><span>Discount (₹)</span><span><input type="number" id="discountInput" class="edit-inline" value="0" style="width:80px"></span></div>
+                <div class="bill-row"><span>Final Game</span><span id="finalGameAmount">₹${gameAmount}</span></div>
+            </div>
+            <h4>🍔 Food</h4><div class="food-grid">${foodGridHtml}</div>
+            <div style="background:rgba(0,0,0,0.3);padding:15px;border-radius:12px">
+                <div class="bill-row"><span>Food Total</span><span id="foodTotalDisplay">₹0</span></div>
+                <div class="bill-total"><span>TOTAL</span><span id="grandTotalDisplay">₹${gameAmount}</span></div>
+            </div>
+            <div class="payment-methods">
+                <label><input type="radio" name="payMethod" value="cash" checked onchange="togglePaymentMethod()"> 💵 Cash</label>
+                <label><input type="radio" name="payMethod" value="upi" onchange="togglePaymentMethod()"> 📱 UPI</label>
+            </div>
+            <div id="qrSection" style="display:none" class="qr-container">${settings.qr ? `<img src="${settings.qr}">` : '<p style="color:#888">No QR</p>'}</div>
+            <div style="margin-top:10px">
+                <label><input type="radio" name="payStatus" value="paid" checked> ✅ Paid</label>
+                <label><input type="radio" name="payStatus" value="pending"> ⏳ Pending</label>
+            </div>`;
+        document.getElementById('billContent').innerHTML = billHtml;
+        document.getElementById('editMinutes').addEventListener('input', function() { updateDurationDisplay(); });
+        document.getElementById('editRate').addEventListener('input', updateBillTotals);
+        document.getElementById('editGameAmount').addEventListener('input', updateBillTotals);
+        document.getElementById('discountInput').addEventListener('input', updateBillTotals);
+        document.getElementById('saveBillBtn').onclick = saveBill;
+        document.getElementById('billModal').classList.add('active');
+        updateBillTotals();
+        togglePaymentMethod();
+    };
+
+    window.recalcGameAmount = () => {
+        const minutes = parseFloat(document.getElementById('editMinutes')?.value) || 0;
+        const rate = parseFloat(document.getElementById('editRate')?.value) || 0;
+        const newGameAmount = Math.round(minutes * rate);
+        document.getElementById('editGameAmount').value = newGameAmount;
+        updateBillTotals();
+    };
+
+    function updateDurationDisplay() {
+        const minutes = parseFloat(document.getElementById('editMinutes')?.value) || 0;
+        const totalSec = Math.round(minutes * 60);
+        document.getElementById('durationDisplay').textContent = fmt(totalSec) + ` (${minutes} min)`;
+    }
+
+    window.toggleFoodBill = (fid) => { if(!currentBill.foodSelections[fid]) currentBill.foodSelections[fid]=0; currentBill.foodSelections[fid] = currentBill.foodSelections[fid]?0:1; updateFoodUI(fid); updateBillTotals(); };
+    window.changeFoodQty = (fid,d) => { if(!currentBill.foodSelections[fid]) currentBill.foodSelections[fid]=0; currentBill.foodSelections[fid]=Math.max(0, currentBill.foodSelections[fid]+d); updateFoodUI(fid); updateBillTotals(); };
+    function updateFoodUI(fid){ let card = document.getElementById('food-'+fid), qty = document.getElementById('fqty-'+fid); if(card) card.classList.toggle('selected', (currentBill.foodSelections[fid]||0)>0); if(qty) qty.textContent = currentBill.foodSelections[fid]||0; }
+
+    function updateBillTotals(){
+        let gameAmount = parseFloat(document.getElementById('editGameAmount')?.value) || 0;
+        currentBill.gameAmount = gameAmount;
+        let discount = parseFloat(document.getElementById('discountInput')?.value)||0;
+        currentBill.discount = discount;
+        let finalGame = Math.max(0, gameAmount - discount);
+        document.getElementById('finalGameAmount').textContent = '₹'+finalGame;
+        let foodTotal = 0;
+        for(let fid in currentBill.foodSelections){ let q = currentBill.foodSelections[fid]; if(q>0){ let f = foodMenu[fid]; if(f) foodTotal += f.price*q; } }
+        document.getElementById('foodTotalDisplay').textContent = '₹'+foodTotal;
+        document.getElementById('grandTotalDisplay').textContent = '₹'+(finalGame+foodTotal);
+    }
+
+    async function saveBill(){
+        let status = document.querySelector('input[name="payStatus"]:checked')?.value||'paid';
+        let method = document.querySelector('input[name="payMethod"]:checked')?.value||'cash';
+        let playerName = document.getElementById('editPlayerName')?.value.trim() || currentBill.session.name;
+        let minutesPlayed = parseInt(document.getElementById('editMinutes')?.value) || currentBill.minutesPlayed;
+        let ratePerMin = parseFloat(document.getElementById('editRate')?.value) || currentBill.ratePerMin;
+        let gameAmount = parseFloat(document.getElementById('editGameAmount')?.value) || 0;
+        let discount = parseFloat(document.getElementById('discountInput')?.value)||0;
+        let foodTotal=0, items=[];
+        for(let fid in currentBill.foodSelections){ let q = currentBill.foodSelections[fid]; if(q>0){ let f = foodMenu[fid]; if(f){ foodTotal += f.price*q; items.push({name:f.name, qty:q, price:f.price}); } } }
+        let totalAmount = Math.max(0, gameAmount - discount) + foodTotal;
+        let txn = { playerName, table: currentBill.table, category: currentBill.cat.id, categoryName: currentBill.cat.name, joysticks: currentBill.session.joysticks||0, minutesPlayed, ratePerMin, gameAmount, discount, foodItems: items, foodTotal, totalAmount, payMethod: method, status, time: Date.now() };
+        await push(transactionsRef, txn);
+        await remove(ref(db, 'activeSessions/' + currentBill.table));
+        closeModal('billModal'); currentBill = null; toast(status==='paid'?`Paid ₹${totalAmount}`:`Pending ₹${totalAmount}`);
+    }
+
+    window.markPaid = async (id) => { await update(ref(db, 'transactions/' + id), {status:'paid'}); };
+    window.shareWhatsApp = () => { let total = document.getElementById('grandTotalDisplay').textContent.replace('₹',''); let msg = `🎮 *${settings.brand}*\n👤 ${document.getElementById('editPlayerName')?.value}\n⏱️ ${document.getElementById('editMinutes')?.value}min\n💰 Total: ₹${total}`; window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`,'_blank'); };
+
+    // ===================== ADMIN FUNCTIONS (complete) =====================
+    window.openAdmin = () => { document.getElementById('adminLogin').style.display='block'; document.getElementById('adminPanelContent').style.display='none'; document.getElementById('adminPass').value=''; document.getElementById('adminModal').classList.add('active'); };
+    window.login = () => {
+        if(document.getElementById('adminPass').value === settings.password){
+            document.getElementById('adminLogin').style.display='none';
+            document.getElementById('adminPanelContent').style.display='block';
+            loadAdminData();
+            toast('Welcome Admin!');
+        } else toast('Wrong password',true);
+    };
+
+    function loadAdminData(){
+        document.getElementById('brandNameInput').value = settings.brand || 'Playzo';
+        document.getElementById('fMonth').value = new Date().getMonth();
+        populateYearFilter();
+        renderCategoriesList();
+        renderAdminTablesByCategory();
+        renderFoodList();
+        updateChart();
+        renderAllTxns();
+    }
+
+    function renderCategoriesList(){
+        let html = Object.values(categories).map(c => `<div style="background:rgba(0,0,0,0.3);padding:8px;border-radius:8px;margin-bottom:6px;display:flex;justify-content:space-between">
+            <span><i class="${c.icon}"></i> ${c.name} (${c.type})</span>
+            <div><button class="btn-purple" style="padding:2px 8px" onclick="editCategory('${c.id}')">Edit</button>
+            <button class="btn-red" style="padding:2px 8px" onclick="removeCategory('${c.id}')">Del</button></div></div>`).join('');
+        document.getElementById('categoriesList').innerHTML = html;
+    }
+
+    window.addNewCategory = async () => {
+        let name = prompt('Category name:');
+        if(!name) return;
+        let type = confirm('Joystick-based?')?'joystick':'simple';
+        let id = name.toLowerCase().replace(/\s/g,'_');
+        if(categories[id]){ toast('Exists',true); return; }
+        let newCat = {id, name, icon:'fas fa-gamepad', type};
+        if(type==='joystick') newCat.rates={1:1.0,2:2.0,3:3.0,4:4.0};
+        else newCat.rate=1.0;
+        await set(ref(db, 'categories/'+id), newCat);
+        await update(tablesRef, {[id]:['New '+name]});
+    };
+
+    window.editCategory = async (id) => {
+        let cat = categories[id];
+        let name = prompt('Name', cat.name); if(name) cat.name = name;
+        if(cat.type==='simple'){
+            let rate = parseFloat(prompt('Rate/min', cat.rate));
+            if(!isNaN(rate)) cat.rate = rate;
+        } else { [1,2,3,4].forEach(j => { let r = parseFloat(prompt(`${j} Joy rate`, cat.rates[j])); if(!isNaN(r)) cat.rates[j]=r; }); }
+        await set(ref(db, 'categories/'+id), cat);
+    };
+
+    window.removeCategory = async (id) => {
+        if(Object.keys(categories).length<=1) return toast('Need at least 1',true);
+        if(Object.values(activeSessions).some(s=>s.categoryId===id)) return toast('Active sessions',true);
+        if(confirm('Delete?')){
+            await remove(ref(db, 'categories/'+id));
+            let t = {...tables}; delete t[id]; await set(tablesRef, t);
+        }
+    };
+
+    function renderAdminTablesByCategory(){
+        let html = '';
+        Object.values(categories).forEach(cat => {
+            let units = tables[cat.id]||[];
+            html += `<h4><i class="${cat.icon}"></i> ${cat.name}</h4>`;
+            units.forEach(u => html += `<div style="display:flex;justify-content:space-between;background:rgba(0,0,0,0.2);padding:6px;border-radius:6px;margin-bottom:4px">${u} ${units.length>1?`<button onclick="removeTable('${cat.id}','${u}')" style="color:#ef4444"><i class="fas fa-trash"></i></button>`:''}</div>`);
+            html += `<div style="display:flex;gap:6px;margin-top:8px"><input id="newUnit-${cat.id}" class="input-field" placeholder="New unit"><button class="btn-purple" onclick="addTable('${cat.id}')">+</button></div>`;
+        });
+        document.getElementById('adminTablesByCategory').innerHTML = html;
+    }
+
+    window.addTable = async (catId) => {
+        let inp = document.getElementById('newUnit-'+catId);
+        let name = inp.value.trim(); if(!name) return;
+        if(Object.values(tables).flat().includes(name)){ toast('Exists',true); return; }
+        let newTables = {...tables};
+        if(!newTables[catId]) newTables[catId]=[];
+        newTables[catId].push(name);
+        await set(tablesRef, newTables);
+    };
+
+    window.removeTable = async (catId,name) => {
+        if(tables[catId].length<=1) return toast('Need at least 1',true);
+        if(activeSessions[name]) return toast('Occupied',true);
+        let newTables = {...tables};
+        newTables[catId] = newTables[catId].filter(u=>u!==name);
+        await set(tablesRef, newTables);
+    };
+
+    function renderFoodList(){
+        let html = Object.values(foodMenu).map(f => `<div style="display:flex;justify-content:space-between;background:rgba(0,0,0,0.2);padding:6px;border-radius:6px;margin-bottom:4px">${f.name} ₹${f.price} <button onclick="removeFood('${f.id}')" style="color:#ef4444"><i class="fas fa-trash"></i></button></div>`).join('');
+        document.getElementById('foodMenuList').innerHTML = html;
+    }
+
+    window.addFoodItem = async () => {
+        let name = document.getElementById('newFoodName').value.trim(), price = parseInt(document.getElementById('newFoodPrice').value);
+        if(!name||isNaN(price)) return;
+        let id = 'f'+Date.now();
+        await set(ref(db, 'food/'+id), {id,name,price});
+    };
+
+    window.removeFood = async (id) => { await remove(ref(db, 'food/'+id)); };
+
+    function populateYearFilter(){
+        let yrs = [...new Set(transactions.map(t=>new Date(t.time).getFullYear()))];
+        if(yrs.length===0) yrs = [new Date().getFullYear()];
+        document.getElementById('fYear').innerHTML = yrs.map(y=>`<option>${y}</option>`).join('');
+        document.getElementById('fYear').value = new Date().getFullYear();
+    }
+
+    function updateChart(){
+        let ctx = document.getElementById('revChart')?.getContext('2d'); if(!ctx) return;
+        if(revChart) revChart.destroy();
+        let labels=[],data=[],now=new Date();
+        if(currentPeriod==='daily'){ for(let i=6;i>=0;i--){let d=new Date(now);d.setDate(now.getDate()-i);labels.push(d.toLocaleDateString('en-US',{weekday:'short'}));data.push(transactions.filter(t=>new Date(t.time).toDateString()===d.toDateString()&&t.status!=='pending').reduce((s,t)=>s+parseFloat(t.totalAmount||0),0));}}
+        else if(currentPeriod==='weekly'){ for(let i=3;i>=0;i--){let ws=new Date(now);ws.setDate(now.getDate()-i*7);labels.push('W'+(4-i));data.push(transactions.filter(t=>{let tt=new Date(t.time);return tt>=ws&&tt<new Date(ws.getTime()+7*86400000)&&t.status!=='pending'}).reduce((s,t)=>s+parseFloat(t.totalAmount||0),0));}}
+        else { let m=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; for(let i=5;i>=0;i--){let mt=new Date(now);mt.setMonth(now.getMonth()-i);labels.push(m[mt.getMonth()]);data.push(transactions.filter(t=>{let tt=new Date(t.time);return tt.getMonth()===mt.getMonth()&&tt.getFullYear()===mt.getFullYear()&&t.status!=='pending'}).reduce((s,t)=>s+parseFloat(t.totalAmount||0),0));}}
+        revChart = new Chart(ctx,{type:'bar',data:{labels,datasets:[{label:'Revenue',data,backgroundColor:'#9333ea'}]}});
+    }
+
+    window.switchPeriod = (p,btn) => { currentPeriod=p; document.querySelectorAll('#a-dashboard .admin-tab').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); updateChart(); };
+
+    function renderAllTxns(){
+        let m = parseInt(document.getElementById('fMonth').value), y = parseInt(document.getElementById('fYear').value);
+        let list = transactions.filter(t=>new Date(t.time).getMonth()===m && new Date(t.time).getFullYear()===y);
+        let html = `<table style="width:100%;font-size:11px"><tr><th>Player</th><th>Table</th><th>Min</th><th>Total</th><th>Status</th><th>Act</th></tr>`;
+        list.forEach(t => {
+            html += `<tr><td>${t.playerName}</td><td>${t.table}</td><td>${t.minutesPlayed}</td><td>₹${t.totalAmount}</td><td>${t.status}</td><td>${t.status==='pending'?`<button onclick="markPaid('${t.id}')">Paid</button>`:''}<button onclick="editTransaction('${t.id}')">Edit</button><button onclick="deleteTxn('${t.id}')">Del</button></td></tr>`;
+        });
+        html += '</table>';
+        document.getElementById('allTxnsTable').innerHTML = html || 'No data';
+    }
+
+    window.editTransaction = (id) => {
+        let t = transactions.find(x=>x.id===id); if(!t) return;
+        let html = `<input id="editName" class="input-field" value="${t.playerName}"><input id="editTable" class="input-field" value="${t.table}">
+            <input id="editMinutes" class="input-field" type="number" value="${t.minutesPlayed}"><input id="editRate" class="input-field" type="number" step="0.1" value="${t.ratePerMin}">
+            <input id="editGame" class="input-field" type="number" value="${t.gameAmount}"><input id="editDiscount" class="input-field" type="number" value="${t.discount||0}">
+            <input id="editTotal" class="input-field" type="number" value="${t.totalAmount}">
+            <select id="editStatus" class="input-field"><option value="paid" ${t.status==='paid'?'selected':''}>Paid</option><option value="pending" ${t.status==='pending'?'selected':''}>Pending</option></select>`;
+        document.getElementById('editTxnBody').innerHTML = html;
+        document.getElementById('saveEditTxnBtn').onclick = async () => {
+            let updates = { playerName: document.getElementById('editName').value, table: document.getElementById('editTable').value, minutesPlayed: parseInt(document.getElementById('editMinutes').value), ratePerMin: parseFloat(document.getElementById('editRate').value), gameAmount: parseFloat(document.getElementById('editGame').value), discount: parseFloat(document.getElementById('editDiscount').value), totalAmount: parseFloat(document.getElementById('editTotal').value), status: document.getElementById('editStatus').value };
+            await update(ref(db, 'transactions/'+id), updates);
+            closeModal('editTxnModal');
+        };
+        document.getElementById('editTxnModal').classList.add('active');
+    };
+
+    window.deleteTxn = async (id) => { if(confirm('Delete?')) await remove(ref(db, 'transactions/'+id)); };
+
+    window.exportCSV = () => {
+        let m=parseInt(document.getElementById('fMonth').value), y=parseInt(document.getElementById('fYear').value);
+        let list = transactions.filter(t=>new Date(t.time).getMonth()===m && new Date(t.time).getFullYear()===y);
+        let csv = 'Player,Table,Minutes,Total,Status,Date\n';
+        list.forEach(t=> csv += `"${t.playerName}","${t.table}",${t.minutesPlayed},${t.totalAmount},"${t.status}","${new Date(t.time).toLocaleString()}"\n`);
+        let blob = new Blob([csv],{type:'text/csv'}), a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `statement_${y}_${m+1}.csv`; a.click();
+    };
+
+    window.saveBranding = async () => {
+        settings.brand = document.getElementById('brandNameInput').value.trim()||'Playzo';
+        let logoF = document.getElementById('logoFileInput').files[0], qrF = document.getElementById('qrFileInput').files[0];
+        const finish = async () => { await set(settingsRef, settings); applyBranding(); toast('Branding saved!'); };
+        if(logoF){ let r = new FileReader(); r.onload = async (e) => { settings.logo = e.target.result; if(qrF){ let r2 = new FileReader(); r2.onload = async (e2)=>{ settings.qr = e2.target.result; await finish(); }; r2.readAsDataURL(qrF); } else await finish(); }; r.readAsDataURL(logoF); }
+        else if(qrF){ let r = new FileReader(); r.onload = async (e) => { settings.qr = e.target.result; await finish(); }; r.readAsDataURL(qrF); }
+        else await finish();
+    };
+
+    window.changePass = async () => {
+        let n = document.getElementById('newPass').value, c = document.getElementById('confirmPass').value;
+        if(!n||n!==c) return toast('Mismatch',true);
+        settings.password = n;
+        await update(settingsRef, {password:n});
+        toast('Password updated!');
+    };
+
+    window.resetAll = async () => {
+        if(confirm('DELETE ALL DATA?') && confirm('Final confirmation?')){
+            await set(categoriesRef, DEFAULT_CATEGORIES);
+            await set(tablesRef, DEFAULT_TABLES);
+            await set(foodRef, DEFAULT_FOOD);
+            await set(settingsRef, DEFAULT_SETTINGS);
+            await set(activeSessionsRef, null);
+            await set(transactionsRef, null);
+            closeModal('adminModal');
+        }
+    };
+
+    // ===================== TIMER & INIT =====================
+    setInterval(() => {
+        let now = Date.now();
+        Object.keys(activeSessions).forEach(unit => {
+            let s = activeSessions[unit], cat = categories[s.categoryId];
+            if(!cat) return;
+            let elapsed = Math.floor((now - s.start)/1000);
+            let timerEl = document.getElementById('timer-'+unit);
+            if(timerEl) timerEl.textContent = fmt(elapsed);
+            let costEl = document.getElementById('cost-'+unit);
+            if(costEl){ let rate = cat.type==='joystick' ? cat.rates[s.joysticks] : cat.rate; costEl.textContent = '₹' + Math.ceil(elapsed/60*rate); }
+        });
+    }, 1000);
+
+    // Event bindings
+    document.getElementById('adminBtn').onclick = openAdmin;
+    document.getElementById('loginBtn').onclick = login;
+    document.getElementById('saveBrandingBtn').onclick = saveBranding;
+    document.getElementById('changePassBtn').onclick = changePass;
+    document.getElementById('resetBtn').onclick = resetAll;
+    document.getElementById('logoutBtn').onclick = () => closeModal('adminModal');
+    document.getElementById('fMonth')?.addEventListener('change', renderAllTxns);
+    document.getElementById('fYear')?.addEventListener('change', renderAllTxns);
+    document.querySelectorAll('.admin-tab[data-atab]').forEach(b => { b.onclick = function(){
+        document.querySelectorAll('.admin-tab[data-atab]').forEach(x=>x.classList.remove('active'));
+        document.querySelectorAll('.admin-content').forEach(x=>x.classList.remove('active'));
+        this.classList.add('active');
+        let tab = document.getElementById('a-'+this.dataset.atab);
+        if(tab) tab.classList.add('active');
+        if(this.dataset.atab==='dashboard') updateChart();
+        if(this.dataset.atab==='transactions') renderAllTxns();
+        if(this.dataset.atab==='tables') renderAdminTablesByCategory();
+    };});
+    document.querySelectorAll('.modal').forEach(m => { m.onclick = function(e){ if(e.target===this) this.classList.remove('active'); }; });
+
+    // Initialize
+    refreshMainUI();
+    renderTxns();
+    updateStats();
+    seedDefaults().then(() => initListeners());
+</script>
+</body>
+</html>
